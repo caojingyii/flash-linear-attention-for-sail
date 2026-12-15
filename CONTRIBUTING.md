@@ -4,6 +4,7 @@ Contributions to Flash Linear Attention are welcome. This guide defines the deve
 
 ## Table of Contents
 
+* [PPU Development](#ppu-development)
 * [Report Bugs](#report-bugs)
 * [Ask Questions](#ask-questions)
 * [Core Principles](#core-principles)
@@ -40,6 +41,28 @@ Contributions to Flash Linear Attention are welcome. This guide defines the deve
   * [Review Checklist](#review-checklist)
 * [Environment Variables](#environment-variables)
 * [License](#license)
+
+## PPU Development
+
+`main` tracks upstream FLA. We develop PPU support on a branch for each upstream version. Target [v0.6.0](https://github.com/t-head/flash-linear-attention-for-sail/tree/v0.6.0) for new work or the corresponding older branch for a backport. Each [PPU release tag](README.md#ppu-changelog) records both versions. For example, `0.5.2+v0.1.0` is PPU revision `v0.1.0` based on FLA `0.5.2`.
+
+1. [Fork this repository](https://github.com/t-head/flash-linear-attention-for-sail/fork) and clone your fork. From the clone, create a topic branch based on the development branch, even if your fork only contains `main`.
+
+    ```bash
+    git fetch git@github.com:t-head/flash-linear-attention-for-sail.git v0.6.0
+    git switch -c my-gdn-change FETCH_HEAD
+    ```
+
+2. Add or update the [tests](#testing) for the affected paths. For performance changes, include [before and after measurements](#benchmarking) on the same PPU and workload.
+3. Push your topic branch to your fork and open a PR against `t-head/flash-linear-attention-for-sail:v0.6.0`. Use the [PR template](.github/pull_request_template.md) to report your results.
+4. Address review feedback and pass all required CI checks for the target branch.
+
+### PPU checks on v0.6.0
+
+- [PPU unit tests](https://github.com/t-head/flash-linear-attention-for-sail/blob/v0.6.0/.github/workflows/fla-ut-test-ppu.yml) run after review for GDN-related changes and must pass on both ZW-810E and ZW-M890P.
+- The [GDN performance gate](https://github.com/t-head/flash-linear-attention-for-sail/blob/v0.6.0/.github/workflows/ppu-gdn-perf-gate.yml) compares kernel timings against the PR's merge base. For changes marked `[Perf]` or `[Refactor]`, regressions beyond the gate's tolerance fail the check. Ordinary fixes receive an advisory report.
+
+For fork PRs, the performance gate requires a reviewer with write access to approve the latest commit. Pushing another commit requires fresh approval. The gate skips fork PRs that modify `.github/workflows/` or `.github/actions/`.
 
 ## Report Bugs
 
@@ -428,7 +451,7 @@ For profiling (Nsight Compute, hot-instruction analysis), see the `fla-nvidia-pe
 
 ## Submit Pull Requests
 
-Open pull requests against `main`. Search existing issues and PRs before starting. For a new operator, model, public API, or algorithm, discuss the direction in an issue or draft PR first. Precision changes, relaxed tolerances, and replacement numerical algorithms need an RFC issue before a PR; ordinary tiling or scheduling changes within the same precision do not.
+For PPU code, follow [PPU Development](#ppu-development). Upstream FLA pull requests target `main`. Search existing issues and PRs before starting. For a new operator, model, public API, or algorithm, discuss the direction in an issue or draft PR first. Precision changes, relaxed tolerances, and replacement numerical algorithms need an RFC issue before a PR; ordinary tiling or scheduling changes within the same precision do not.
 
 - **Keep the scope focused**: one PR should do one thing. If you have multiple unrelated changes, please split them into separate PRs.
 - **Use Draft PRs**: open a draft for design feedback or incomplete work. Mark it ready when the implementation, applicable tests, and performance evidence are available. Describe missing validation honestly; do not tick a checklist item for work you intend to do later.
