@@ -108,7 +108,7 @@ env:
   # The pod budget also has to cover the scheduler queue: timeout_minutes is
   # measured from pod creation, and a run that never gets a board burns it.
   PERF_TOL: "0.05"
-  PERF_PROFILE_ITERS: "5"
+  PERF_PROFILE_ITERS: "50"
   # Judge every kernel's own time instead of the e2e sum: a kernel that gets
   # slower is a real loss even when another kernel's gain hides it in the total.
   PERF_GATE_LEVEL: "kernel"
@@ -741,6 +741,7 @@ jobs:
             PERF_SEQLENS="${{ steps.scope.outputs.seqlens }}"
             PERF_SWEEPS="${{ steps.scope.outputs.sweeps }}"
             export PERF_SHAPES PERF_SEQLENS PERF_SWEEPS
+            export PERF_PROFILE_ITERS="${{ env.PERF_PROFILE_ITERS }}"
             # The report headline names the board with this label, the same one
             # the checks page shows, so a reader can tell the two apart.
             export PERF_BOARD="${{ matrix.runner }}"
